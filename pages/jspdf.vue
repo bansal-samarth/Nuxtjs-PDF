@@ -19,61 +19,71 @@
         <!-- Header Section -->
         <div class="bg-gradient-to-r from-teal-600 to-teal-700 px-8 py-6">
           <h1 class="text-3xl font-bold text-white mb-2">Professional Booking Voucher Generator</h1>
-          <p class="text-teal-100 text-lg">Generate beautiful, print-ready PDF vouchers matching your exact design</p>
+          <p class="text-teal-100 text-lg">Generate beautiful, print-ready PDF vouchers using real booking data</p>
         </div>
 
         <!-- Content Section -->
         <div class="p-8">
+          <!-- Booking Preview -->
+          <div class="mb-8 p-6 bg-gradient-to-r from-teal-50 to-blue-50 rounded-xl border border-teal-200">
+            <h3 class="text-lg font-semibold text-slate-800 mb-3">Current Booking Data</h3>
+            <div class="grid md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="font-medium text-teal-700">Hotel:</span> 
+                <span class="text-slate-700">{{ bookingData.hotel_details.name }}</span>
+              </div>
+              <div>
+                <span class="font-medium text-teal-700">Room:</span> 
+                <span class="text-slate-700">{{ bookingData.room_details.name }}</span>
+              </div>
+              <div>
+                <span class="font-medium text-teal-700">Check-in:</span> 
+                <span class="text-slate-700">{{ formatDate(bookingData.search_details.checkin) }}</span>
+              </div>
+              <div>
+                <span class="font-medium text-teal-700">Check-out:</span> 
+                <span class="text-slate-700">{{ formatDate(bookingData.search_details.checkout) }}</span>
+              </div>
+              <div>
+                <span class="font-medium text-teal-700">Guests:</span> 
+                <span class="text-slate-700">{{ getTotalGuests() }} guest(s)</span>
+              </div>
+              <div>
+                <span class="font-medium text-teal-700">Total Amount:</span> 
+                <span class="text-slate-700">{{ formatCurrency(bookingData.rate_details.payment.show_amount, bookingData.rate_details.payment.show_currency_code) }}</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Features Grid -->
           <div class="grid md:grid-cols-2 gap-6 mb-8">
             <div class="bg-slate-50 rounded-lg p-6 border border-slate-200">
               <div class="flex items-center mb-3">
                 <div class="w-3 h-3 bg-teal-500 rounded-full mr-3"></div>
-                <h3 class="font-semibold text-slate-800">Exact Design Match</h3>
+                <h3 class="font-semibold text-slate-800">Real Booking Data</h3>
               </div>
-              <p class="text-slate-600 text-sm">Perfect replica of your teal-colored PDF with hotel image, proper table styling, and professional layout.</p>
+              <p class="text-slate-600 text-sm">Uses actual hotel information, room details, pricing, and guest data from your booking system.</p>
             </div>
             <div class="bg-slate-50 rounded-lg p-6 border border-slate-200">
               <div class="flex items-center mb-3">
                 <div class="w-3 h-3 bg-teal-500 rounded-full mr-3"></div>
-                <h3 class="font-semibold text-slate-800">Smart Page Handling</h3>
+                <h3 class="font-semibold text-slate-800">Smart Tax Handling</h3>
               </div>
-              <p class="text-slate-600 text-sm">Intelligent content distribution prevents awkward page breaks and ensures professional layout across pages.</p>
+              <p class="text-slate-600 text-sm">Automatically processes included and non-included taxes with proper currency formatting.</p>
             </div>
             <div class="bg-slate-50 rounded-lg p-6 border border-slate-200">
               <div class="flex items-center mb-3">
                 <div class="w-3 h-3 bg-teal-500 rounded-full mr-3"></div>
-                <h3 class="font-semibold text-slate-800">Professional Tables</h3>
+                <h3 class="font-semibold text-slate-800">Policy Integration</h3>
               </div>
-              <p class="text-slate-600 text-sm">Clean traveler tables with proper headers, alternating row colors, and consistent formatting.</p>
+              <p class="text-slate-600 text-sm">Includes hotel policies, amenities, payment methods, and cancellation terms.</p>
             </div>
             <div class="bg-slate-50 rounded-lg p-6 border border-slate-200">
               <div class="flex items-center mb-3">
                 <div class="w-3 h-3 bg-teal-500 rounded-full mr-3"></div>
-                <h3 class="font-semibold text-slate-800">Complete Instructions</h3>
+                <h3 class="font-semibold text-slate-800">Professional Layout</h3>
               </div>
-              <p class="text-slate-600 text-sm">Full check-in/checkout instructions with amenities section and proper bullet formatting.</p>
-            </div>
-          </div>
-
-          <!-- Sample Selection -->
-          <div class="mb-8">
-            <h3 class="text-lg font-semibold text-slate-800 mb-4">Choose Sample Type</h3>
-            <div class="flex flex-wrap gap-3">
-              <button 
-                @click="currentSample = 'single'"
-                :class="currentSample === 'single' ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300'"
-                class="px-4 py-2 rounded-lg font-medium transition-colors"
-              >
-                Single Room (Exact PDF Match)
-              </button>
-              <button 
-                @click="currentSample = 'multi'"
-                :class="currentSample === 'multi' ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300'"
-                class="px-4 py-2 rounded-lg font-medium transition-colors"
-              >
-                Multi-Room Booking
-              </button>
+              <p class="text-slate-600 text-sm">Clean design with hotel images, proper formatting, and multi-page support.</p>
             </div>
           </div>
 
@@ -88,7 +98,7 @@
 
           <!-- Info Text -->
           <p class="text-center text-slate-500 text-sm mt-4">
-            Generated PDF will exactly match your teal design with hotel image, professional tables, and complete instructions.
+            Generated PDF will include all booking details, policies, and pricing information in a professional format.
           </p>
         </div>
       </div>
@@ -97,10 +107,299 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 const isLoading = ref(false);
-const currentSample = ref('single');
+
+// Real booking data from the provided JSON
+const bookingData = ref({
+  "rate_details": {
+    "payment": {
+      "all_taxes": [
+        {
+          "name": "city_tax",
+          "amount": "780.66",
+          "currency_code": "HNL",
+          "included_by_supplier": false
+        },
+        {
+          "name": "electricity_fee",
+          "amount": "657.29",
+          "currency_code": "INR",
+          "included_by_supplier": true
+        },
+        {
+          "name": "service_fee",
+          "amount": "1455.21",
+          "currency_code": "HNL",
+          "included_by_supplier": false
+        },
+        {
+          "name": "vat",
+          "amount": "352.16",
+          "currency_code": "HNL",
+          "included_by_supplier": false
+        }
+      ],
+      "show_amount": "25952.05",
+      "included_taxes": [
+        {
+          "name": "electricity_fee",
+          "amount": "657.29",
+          "currency_code": "INR",
+          "included_by_supplier": true
+        }
+      ],
+      "non_included_taxes": [
+        {
+          "name": "city_tax",
+          "amount": "780.66",
+          "currency_code": "HNL",
+          "included_by_supplier": false
+        },
+        {
+          "name": "service_fee",
+          "amount": "1455.21",
+          "currency_code": "HNL",
+          "included_by_supplier": false
+        },
+        {
+          "name": "vat",
+          "amount": "352.16",
+          "currency_code": "HNL",
+          "included_by_supplier": false
+        }
+      ],
+      "show_currency_code": "INR",
+      "is_free_cancellation": true,
+      "cancellation_policies": [
+        {
+          "end_at": "2025-12-21T06:00:00",
+          "start_at": null,
+          "amount_show": "0.00",
+          "amount_charge": "0.00",
+          "commission_info": {
+            "show": {
+              "amount_net": "0.00",
+              "amount_gross": "0.00",
+              "amount_commission": "0.00"
+            },
+            "charge": {
+              "amount_net": "0.00",
+              "amount_gross": "0.00",
+              "amount_commission": "0.00"
+            }
+          }
+        },
+        {
+          "end_at": null,
+          "start_at": "2025-12-21T06:00:00",
+          "amount_show": "22567.00",
+          "amount_charge": "256.00",
+          "commission_info": {
+            "show": {
+              "amount_net": "22567.00",
+              "amount_gross": "22567.00",
+              "amount_commission": "0.00"
+            },
+            "charge": {
+              "amount_net": "256.00",
+              "amount_gross": "256.00",
+              "amount_commission": "0.00"
+            }
+          }
+        }
+      ],
+      "free_cancellation_utc": "2025-12-21T06:00:00",
+      "cancellation_policy_text": "Free cancellation available"
+    }
+  },
+  "room_details": {
+    "meal": {
+      "text": "Room Only",
+      "icon_class": "fas fa-utensils"
+    },
+    "name": "6 Bedrooms Villa",
+    "images": [
+      "https://cdn.worldota.net/t/x500/extranet/c2/6a/c26ad3e0e12fe393d6f545851ed33c0d643ead28.jpeg"
+    ],
+    "amenities": [
+      "private-bathroom"
+    ],
+    "beddingType": null
+  },
+  "hotel_details": {
+    "name": "Test Hotel (Do Not Book) test",
+    "address": "Avenida Roble, Frente al Mall Multiplaza, Tegucigalpa",
+    "imageUrl": "https://cdn.worldota.net/t/1024x768/extranet/b5/d3/b5d3d33394494c68321246882c1bd93a6832dcd5.jpeg",
+    "checkinTime": "14:00:00",
+    "checkoutTime": "12:00:00",
+    "payment_methods": [
+      "visa",
+      "maestro",
+      "diners_club",
+      "euro_master_card",
+      "cash",
+      "mir"
+    ],
+    "metapolicy_struct": [
+      {
+        "icon": "fas fa-baby-carriage",
+        "name": "Cots & Cribs",
+        "details": [
+          "Cots (cribs) for infants are available free of charge."
+        ]
+      },
+      {
+        "icon": "fas fa-utensils",
+        "name": "Meals",
+        "details": [
+          "Adult breakfast is available for an additional charge of USD 300 guest.",
+          "Adult lunch is available for an additional charge of USD 500 guest."
+        ]
+      },
+      {
+        "icon": "fas fa-paw",
+        "name": "Pet Policy",
+        "details": [
+          "Pets are allowed for an additional charge of USD 560 per room per stay."
+        ]
+      },
+      {
+        "icon": "fas fa-passport",
+        "name": "Visa Support",
+        "details": [
+          "The hotel can provide assistance with visa applications to the embassy."
+        ]
+      },
+      {
+        "icon": "fas fa-shield-halved",
+        "name": "Deposits",
+        "details": [
+          "A deposit of HNL 123 per room per stay is required upon arrival, payable by cash.",
+          "A deposit for breakage of 20% of the booking total is required upon arrival.",
+          "A deposit for key deposit of BAM 10 per room per stay is required upon arrival.",
+          "A deposit for pet damage of TWD 5 per room per night is required upon arrival."
+        ]
+      },
+      {
+        "icon": "fas fa-calendar-times",
+        "name": "No-Show Policy",
+        "details": [
+          "Please ensure check-in before 09:00 (after midday) on the day of arrival."
+        ]
+      },
+      {
+        "icon": "fas fa-parking",
+        "name": "Parking",
+        "details": [
+          "Parking is available for an additional charge of USD 100 per car per night."
+        ]
+      },
+      {
+        "icon": "fas fa-bus-alt",
+        "name": "Shuttle Service",
+        "details": [
+          "One-way shuttle service to/from the train station is available for an additional charge of EUR 100 trip.",
+          "One-way shuttle service to/from the airport is available for an additional charge of EUR 200 trip.",
+          "Shuttle service to/from the airport/train station is included."
+        ]
+      },
+      {
+        "icon": "fas fa-child-reaching",
+        "name": "Children Accommodation",
+        "details": [
+          "For children aged 0 to 3, an extra bed is available for an additional charge of CHF 500 child.",
+          "For children aged 4 to 9, an extra bed is available for an additional charge of ALL 700 child.",
+          "For children aged 10 to 12, an extra bed is available free of charge."
+        ]
+      },
+      {
+        "icon": "fas fa-wifi",
+        "name": "Internet Access",
+        "details": [
+          "Internet throughout the hotel is available free of charge.",
+          "Internet in rooms is available for an additional charge of USD 1 per hour."
+        ]
+      },
+      {
+        "icon": "fas fa-bed",
+        "name": "Extra Beds",
+        "details": [
+          "Extra beds for adults are available free of charge."
+        ]
+      },
+      {
+        "icon": "fas fa-utensils",
+        "name": "Children Meals",
+        "details": [
+          "Breakfast for children aged 0 to 5 is available for an additional charge of USD 200 child.",
+          "Breakfast for children aged 6 to 12 is available for an additional charge of USD 400 child."
+        ]
+      }
+    ]
+  },
+  "search_details": {
+    "guests": [
+      [
+        {
+          "age": null,
+          "is_child": false,
+          "last_name": "Bansal",
+          "first_name": "Samarth"
+        },
+        {
+          "age": null,
+          "is_child": false,
+          "last_name": "Bansal",
+          "first_name": "Samarth"
+        }
+      ]
+    ],
+    "checkin": "2025-12-21",
+    "checkout": "2025-12-22"
+  }
+});
+
+// Utility functions
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
+};
+
+const formatCurrency = (amount, currencyCode) => {
+  const numAmount = parseFloat(amount);
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: currencyCode,
+    minimumFractionDigits: 2
+  }).format(numAmount);
+};
+
+const getTotalGuests = () => {
+  return bookingData.value.search_details.guests.flat().length;
+};
+
+const calculateStayDuration = () => {
+  const checkin = new Date(bookingData.value.search_details.checkin);
+  const checkout = new Date(bookingData.value.search_details.checkout);
+  const diffTime = Math.abs(checkout - checkin);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return `${diffDays} Night(s)`;
+};
+
+const formatTime = (timeString) => {
+  if (!timeString) return '';
+  const [hours, minutes] = timeString.split(':');
+  const hour = parseInt(hours);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${minutes} ${ampm}`;
+};
 
 // helper: convert external image URL to dataURL (base64)
 const fetchImageAsDataUrl = async (url) => {
@@ -120,18 +419,15 @@ const fetchImageAsDataUrl = async (url) => {
   }
 };
 
-const HOTEL_IMAGE_URL = 'https://cdn.worldota.net/t/1024x768/extranet/b5/d3/b5d3d33394494c68321246882c1bd93a6832dcd5.jpeg';
-
 const handleDownloadPdf = async () => {
   isLoading.value = true;
   try {
-    // load image (may return null on failure)
-    const hotelImageDataUrl = await fetchImageAsDataUrl(HOTEL_IMAGE_URL);
-
+    // load hotel image
+    const hotelImageDataUrl = await fetchImageAsDataUrl(bookingData.value.hotel_details.imageUrl);
+    
     const { jsPDF } = await import('jspdf');
     await new Promise(resolve => setTimeout(resolve, 50)); // small UX pause
 
-    const bookingData = currentSample.value === 'single' ? getSingleRoomBookingData() : getMultiRoomBookingData();
     const doc = new jsPDF('p', 'mm', 'a4');
     const PAGE_WIDTH = doc.internal.pageSize.getWidth();
     const PAGE_HEIGHT = doc.internal.pageSize.getHeight();
@@ -142,7 +438,7 @@ const handleDownloadPdf = async () => {
     const CONTENT_WIDTH = PAGE_WIDTH - LEFT_MARGIN - RIGHT_MARGIN;
 
     // Colors
-    const TEAL_PRIMARY = '#149E94'; // slightly adjusted for print
+    const TEAL_PRIMARY = '#149E94';
     const TEAL_DARK = '#0F766E';
     const WHITE = '#FFFFFF';
     const DARK_TEXT = '#1F2937';
@@ -151,21 +447,10 @@ const handleDownloadPdf = async () => {
     const TABLE_ROW_ALT = '#F8FFFE';
     const PURPLE_LINE = '#E9D5FF';
 
-    // Table metrics
-    const TABLE_HEADER_HEIGHT = 10;
-    const TABLE_ROW_HEIGHT = 10;
-    const TABLE_COL_WIDTHS = [40, 60, 60, 30]; // travellers, first, last, type (adjust to CONTENT_WIDTH)
-    // scale last width to CONTENT_WIDTH if needed
-    const totalCol = TABLE_COL_WIDTHS.reduce((a,b) => a+b, 0);
-    if (totalCol !== CONTENT_WIDTH) {
-      const scale = CONTENT_WIDTH / totalCol;
-      for (let i=0;i<TABLE_COL_WIDTHS.length;i++) TABLE_COL_WIDTHS[i] = TABLE_COL_WIDTHS[i] * scale;
-    }
-
     let y = TOP_MARGIN;
     let currentPage = 1;
 
-    // Utility: check page break, add page and optionally call onNewPage callback
+    // Utility: check page break
     const checkPageBreak = (requiredHeight, onNewPage = null) => {
       if (y + requiredHeight > PAGE_HEIGHT - BOTTOM_MARGIN) {
         doc.addPage();
@@ -177,7 +462,10 @@ const handleDownloadPdf = async () => {
       return false;
     };
 
-    // Draw main hero header (only on first page)
+    // Generate confirmation number
+    const confirmationNumber = 'HTL-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+
+    // Draw main hero header
     const drawHeroHeader = () => {
       // big teal rectangle at top
       doc.setFillColor(TEAL_PRIMARY);
@@ -187,14 +475,16 @@ const handleDownloadPdf = async () => {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(16);
       doc.setTextColor(WHITE);
-      doc.text("Lets Go", LEFT_MARGIN + 2, y + 6);
-      doc.text("Makkah.", LEFT_MARGIN + 2, y + 16);
+      doc.text("Hotel", LEFT_MARGIN + 2, y + 6);
+      doc.text("Booking", LEFT_MARGIN + 2, y + 16);
 
       // Hotel name
       doc.setFontSize(18);
-      doc.text(bookingData.hotelName, LEFT_MARGIN + 2, y + 32);
+      const hotelName = bookingData.value.hotel_details.name;
+      const truncatedName = hotelName.length > 30 ? hotelName.substring(0, 30) + '...' : hotelName;
+      doc.text(truncatedName, LEFT_MARGIN + 2, y + 32);
 
-      // Hotel image (if available) on right; otherwise draw white placeholder
+      // Hotel image on right
       const imgX = PAGE_WIDTH - RIGHT_MARGIN - 36;
       const imgY = y + 2;
       const imgW = 36;
@@ -202,11 +492,9 @@ const handleDownloadPdf = async () => {
 
       if (hotelImageDataUrl) {
         try {
-          // jsPDF expects jpg/png/svg data URL; FileReader produced the correct dataURL
-          // detect MIME type for addImage 'format' param (optional). jsPDF can handle dataURL directly w/o format.
           doc.addImage(hotelImageDataUrl, imgX, imgY, imgW, imgH);
         } catch (err) {
-          // fallback to white rectangle if addImage fails
+          // fallback to white rectangle
           doc.setFillColor(WHITE);
           doc.rect(imgX, imgY, imgW, imgH, 'F');
           doc.setDrawColor(BORDER_COLOR);
@@ -232,8 +520,8 @@ const handleDownloadPdf = async () => {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
       doc.setTextColor(WHITE);
-      doc.text(bookingData.hotelAddress, LEFT_MARGIN + 2, y);
-      doc.text(bookingData.hotelPhone, PAGE_WIDTH - RIGHT_MARGIN - 2, y, { align: 'right' });
+      doc.text(bookingData.value.hotel_details.address, LEFT_MARGIN + 2, y);
+      doc.text(`Confirmation: ${confirmationNumber}`, PAGE_WIDTH - RIGHT_MARGIN - 2, y, { align: 'right' });
 
       y += 14;
 
@@ -244,7 +532,7 @@ const handleDownloadPdf = async () => {
       y += 6;
     };
 
-    // Draw a section heading
+    // Draw section heading
     const drawSectionHeading = (title) => {
       checkPageBreak(20);
       doc.setFont('helvetica', 'bold');
@@ -254,255 +542,241 @@ const handleDownloadPdf = async () => {
       y += 12;
     };
 
-    // Two-column booking details (left aligned column widths)
+    // Draw booking details
     const drawBookingDetails = () => {
       drawSectionHeading('Booking Details');
 
       const leftColX = LEFT_MARGIN;
-      const midColX = LEFT_MARGIN + 70;
-      const rightColX = LEFT_MARGIN + 130;
+      const rightColX = LEFT_MARGIN + 90;
 
-      // small labels
+      checkPageBreak(60);
+      
+      // Check-in
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(MEDIUM_TEXT);
-      // row - Checkin / Checkout / Room Type
-      checkPageBreak(40);
-      doc.text('Checkin', leftColX, y);
-      doc.text('|', leftColX + 42, y);
-      doc.text('Checkout', leftColX + 52, y);
-      doc.text('Room Type', rightColX, y);
-
+      doc.text('Check-in', leftColX, y);
+      doc.text('Check-out', rightColX, y);
       y += 8;
 
-      // dates
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(DARK_TEXT);
-      doc.text(bookingData.checkinDate, leftColX, y);
-      doc.text(bookingData.checkoutDate, leftColX + 52, y);
-      doc.text(bookingData.roomType || bookingData.roomTypeSimple || '', rightColX, y);
-
+      doc.text(formatDate(bookingData.value.search_details.checkin), leftColX, y);
+      doc.text(formatDate(bookingData.value.search_details.checkout), rightColX, y);
       y += 8;
 
-      // times & board basis
+      // Times
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(MEDIUM_TEXT);
-      doc.text(bookingData.checkinTime, leftColX, y);
-      doc.text(bookingData.checkoutTime, leftColX + 52, y);
-      doc.text('Board Basis', rightColX, y);
-
-      y += 8;
-
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(DARK_TEXT);
-      doc.text(bookingData.boardBasis || bookingData.boardBasisShort || '', rightColX, y);
-
+      doc.text(formatTime(bookingData.value.hotel_details.checkinTime), leftColX, y);
+      doc.text(formatTime(bookingData.value.hotel_details.checkoutTime), rightColX, y);
       y += 12;
 
+      // Stay duration
       doc.setTextColor(MEDIUM_TEXT);
-      doc.setFont('helvetica', 'normal');
-      doc.text('Stay', leftColX, y);
+      doc.text('Stay Duration', leftColX, y);
+      doc.text('Room Type', rightColX, y);
+      y += 8;
+
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(DARK_TEXT);
-      doc.text(bookingData.stayDuration, leftColX, y + 8);
+      doc.text(calculateStayDuration(), leftColX, y);
+      doc.text(bookingData.value.room_details.name, rightColX, y);
+      y += 12;
 
-      y += 18;
-
-      // separator
-      doc.setDrawColor(PURPLE_LINE);
-      doc.setLineWidth(1);
-      doc.line(LEFT_MARGIN, y - 4, PAGE_WIDTH - RIGHT_MARGIN, y - 4);
-      y += 10;
-
-      // Room quantity
+      // Meal plan
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
       doc.setTextColor(MEDIUM_TEXT);
-      doc.text('Room Quantity', LEFT_MARGIN, y);
-      y += 6;
+      doc.text('Meal Plan', leftColX, y);
+      y += 8;
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(DARK_TEXT);
-      doc.text(bookingData.roomQuantity || (bookingData.rooms && `${bookingData.rooms.length} ROOM(S)`) || '1 ROOM(S)', LEFT_MARGIN, y);
-      y += 14;
+      doc.text(bookingData.value.room_details.meal.text, leftColX, y);
+      y += 15;
     };
 
-    // Table header draw (separate because we re-draw after page breaks)
-    const drawTableHeader = (xStart = LEFT_MARGIN) => {
-      // teal header rectangle
-      doc.setFillColor(TEAL_PRIMARY);
-      doc.rect(xStart, y - 3, CONTENT_WIDTH, TABLE_HEADER_HEIGHT + 2, 'F');
+    // Draw guest information
+    const drawGuestInfo = () => {
+      drawSectionHeading('Guest Information');
 
-      // header text
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(WHITE);
-      let tx = xStart + 2;
-      const headers = ['Travellers', 'First Name', 'Last Name', 'Type'];
-      for (let i = 0; i < headers.length; i++) {
-        doc.text(headers[i], tx, y + 4);
-        tx += TABLE_COL_WIDTHS[i];
-      }
-      y += TABLE_HEADER_HEIGHT + 4;
-    };
-
-    // Draw travelers table (handles page breaks and repeats header)
-    const drawTravelersTable = (travelers) => {
-      if (!travelers || travelers.length === 0) return;
-      // ensure enough space for first header
-      checkPageBreak(TABLE_HEADER_HEIGHT + 10 + (Math.min(3, travelers.length) * TABLE_ROW_HEIGHT), () => {
-        // if new page created before header, we still want to show header at top of new page
+      const guests = bookingData.value.search_details.guests.flat();
+      
+      checkPageBreak(30 + (guests.length * 8));
+      
+      guests.forEach((guest, index) => {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(MEDIUM_TEXT);
+        doc.text(`Guest ${index + 1}:`, LEFT_MARGIN, y);
+        
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(DARK_TEXT);
+        doc.text(`${guest.first_name} ${guest.last_name}`, LEFT_MARGIN + 25, y);
+        
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(MEDIUM_TEXT);
+        doc.text(guest.is_child ? 'Child' : 'Adult', LEFT_MARGIN + 100, y);
+        
+        y += 8;
       });
+      
+      y += 10;
+    };
 
-      drawTableHeader();
+    // Draw pricing information
+    const drawPricingInfo = () => {
+      drawSectionHeading('Pricing Details');
+      
+      const payment = bookingData.value.rate_details.payment;
+      
+      checkPageBreak(80);
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
+      // Total amount
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
       doc.setTextColor(DARK_TEXT);
+      doc.text('Total Amount:', LEFT_MARGIN, y);
+      doc.text(formatCurrency(payment.show_amount, payment.show_currency_code), PAGE_WIDTH - RIGHT_MARGIN, y, { align: 'right' });
+      y += 15;
 
-      for (let i = 0; i < travelers.length; i++) {
-        // before each row, check page break
-        if (y + TABLE_ROW_HEIGHT > PAGE_HEIGHT - BOTTOM_MARGIN) {
-          doc.addPage();
-          currentPage++;
-          y = TOP_MARGIN;
-          // small top padding
+      // Included taxes
+      if (payment.included_taxes && payment.included_taxes.length > 0) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(MEDIUM_TEXT);
+        doc.text('Included Taxes:', LEFT_MARGIN, y);
+        y += 8;
+
+        payment.included_taxes.forEach(tax => {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.text(`• ${tax.name.replace('_', ' ').toUpperCase()}`, LEFT_MARGIN + 5, y);
+          doc.text(formatCurrency(tax.amount, tax.currency_code), PAGE_WIDTH - RIGHT_MARGIN, y, { align: 'right' });
           y += 6;
-          // re-draw a small purple line so pages feel connected to header style
-          doc.setDrawColor(PURPLE_LINE);
-          doc.setLineWidth(1);
-          doc.line(LEFT_MARGIN, y - 4, PAGE_WIDTH - RIGHT_MARGIN, y - 4);
+        });
+        y += 8;
+      }
+
+      // Non-included taxes
+      if (payment.non_included_taxes && payment.non_included_taxes.length > 0) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(MEDIUM_TEXT);
+        doc.text('Additional Taxes (to be paid at hotel):', LEFT_MARGIN, y);
+        y += 8;
+
+        payment.non_included_taxes.forEach(tax => {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.text(`• ${tax.name.replace('_', ' ').toUpperCase()}`, LEFT_MARGIN + 5, y);
+          doc.text(formatCurrency(tax.amount, tax.currency_code), PAGE_WIDTH - RIGHT_MARGIN, y, { align: 'right' });
           y += 6;
-          drawTableHeader();
+        });
+        y += 8;
+      }
+
+      // Cancellation policy
+      if (payment.is_free_cancellation) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(TEAL_PRIMARY);
+        doc.text('✓ Free Cancellation Available', LEFT_MARGIN, y);
+        y += 8;
+        
+        if (payment.free_cancellation_utc) {
+          const cancelDate = new Date(payment.free_cancellation_utc);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(MEDIUM_TEXT);
+          doc.text(`Free cancellation until: ${cancelDate.toLocaleDateString()} ${cancelDate.toLocaleTimeString()}`, LEFT_MARGIN + 5, y);
+          y += 6;
+        }
+        y += 8;
+      }
+    };
+
+    // Draw hotel policies
+    const drawHotelPolicies = () => {
+      const policies = bookingData.value.hotel_details.metapolicy_struct;
+      if (!policies || policies.length === 0) return;
+
+      drawSectionHeading('Hotel Policies & Information');
+
+      policies.forEach(policy => {
+        checkPageBreak(25);
+        
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(TEAL_PRIMARY);
+        doc.text(policy.name, LEFT_MARGIN, y);
+        y += 8;
+
+        policy.details.forEach(detail => {
+          // Clean HTML tags from detail
+          const cleanDetail = detail.replace(/<\/?b>/g, '').replace(/<[^>]*>/g, '');
+          const lines = doc.splitTextToSize(cleanDetail, CONTENT_WIDTH - 10);
+          
+          checkPageBreak(lines.length * 4 + 6);
+          
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(9);
           doc.setTextColor(DARK_TEXT);
-        }
-
-        // alternating row background
-        if (i % 2 === 1) {
-          doc.setFillColor(TABLE_ROW_ALT);
-          doc.rect(LEFT_MARGIN, y - 2, CONTENT_WIDTH, TABLE_ROW_HEIGHT, 'F');
-        }
-
-        let tx = LEFT_MARGIN + 2;
-        const row = [
-          `Traveller ${travelers[i].travelerNumber || i + 1}`,
-          travelers[i].firstName || '',
-          travelers[i].lastName || '',
-          travelers[i].type || ''
-        ];
-
-        for (let c = 0; c < row.length; c++) {
-          doc.text(String(row[c]), tx, y + 4);
-          tx += TABLE_COL_WIDTHS[c];
-        }
-
-        y += TABLE_ROW_HEIGHT;
-      }
-
-      // draw table border outline (approximate)
-      doc.setDrawColor(BORDER_COLOR);
-      doc.setLineWidth(0.4);
-      const tableHeight = (travelers.length * TABLE_ROW_HEIGHT) + TABLE_HEADER_HEIGHT + 6;
-      // We can't easily compute exact top of table if it spanned pages; skip global border to avoid wrong lines.
-      y += 8;
-    };
-
-    // Draw room details (handles both single and multi)
-    const drawRoomDetails = () => {
-      if (bookingData.rooms && Array.isArray(bookingData.rooms)) {
-        bookingData.rooms.forEach((room, idx) => {
-          checkPageBreak(30);
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(12);
-          doc.setTextColor(DARK_TEXT);
-          doc.text(`Room ${idx + 1} - ${room.type}`, LEFT_MARGIN, y);
-          y += 8;
-
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(10);
-          doc.setTextColor(TEAL_PRIMARY);
-          const travellersCount = (room.travelers && room.travelers.length) || 0;
-          doc.text(`${travellersCount} ${travellersCount === 1 ? 'Adult' : 'Adults'}, ${bookingData.boardBasis}`, LEFT_MARGIN, y);
-          y += 10;
-
-          // travelers table for this room
-          drawTravelersTable(room.travelers);
+          
+          // Draw bullet point
+          doc.circle(LEFT_MARGIN + 3, y - 1.5, 0.8, 'F');
+          doc.text(lines, LEFT_MARGIN + 8, y);
+          
+          y += lines.length * 4 + 4;
         });
-      } else {
-        // single room
-        checkPageBreak(30);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(12);
-        doc.setTextColor(DARK_TEXT);
-        doc.text(`Room 1 - ${bookingData.roomTypeSimple || bookingData.roomType}`, LEFT_MARGIN, y);
-        y += 8;
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(TEAL_PRIMARY);
-        doc.text(`${(bookingData.travelers || []).length} Adults, ${bookingData.boardBasisShort}`, LEFT_MARGIN, y);
-        y += 10;
-
-        drawTravelersTable(bookingData.travelers);
-      }
+        
+        y += 6;
+      });
     };
 
-    // Draw instructions with bullets, wrapping and page breaking
-    const drawInstructions = () => {
-      // rough estimate of space required, but we check before each bullet too
-      drawSectionHeading('Checkin / Checkout Instructions');
+    // Draw payment methods
+    const drawPaymentMethods = () => {
+      const paymentMethods = bookingData.value.hotel_details.payment_methods;
+      if (!paymentMethods || paymentMethods.length === 0) return;
 
+      checkPageBreak(30);
+      
+      drawSectionHeading('Accepted Payment Methods');
+      
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(DARK_TEXT);
-      doc.text(`Checkin time: ${bookingData.instructions.checkinTime}`, LEFT_MARGIN, y);
-      y += 7;
-      doc.text(`Checkout time: ${bookingData.instructions.checkoutTime}`, LEFT_MARGIN, y);
-      y += 10;
+      
+      const methodsText = paymentMethods.map(method => 
+        method.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())
+      ).join(', ');
+      
+      const lines = doc.splitTextToSize(methodsText, CONTENT_WIDTH);
+      doc.text(lines, LEFT_MARGIN, y);
+      y += lines.length * 4 + 10;
+    };
 
+    // Draw amenities
+    const drawAmenities = () => {
+      const amenities = bookingData.value.room_details.amenities;
+      if (!amenities || amenities.length === 0) return;
+
+      checkPageBreak(30);
+      
+      drawSectionHeading('Room Amenities');
+      
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      bookingData.instructions.points.forEach(point => {
-        // break bullet if needed
-        const lines = doc.splitTextToSize(point, CONTENT_WIDTH - 12);
-        const required = (lines.length * 4) + 8;
-        if (y + required > PAGE_HEIGHT - BOTTOM_MARGIN) {
-          doc.addPage();
-          currentPage++;
-          y = TOP_MARGIN;
-        }
-        // bullet
-        doc.circle(LEFT_MARGIN + 2, y - 1.5, 0.8, 'F');
-        doc.text(lines, LEFT_MARGIN + 8, y);
-        y += lines.length * 4 + 6;
+      doc.setFontSize(10);
+      doc.setTextColor(DARK_TEXT);
+      
+      amenities.forEach(amenity => {
+        const amenityText = amenity.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        doc.text(`• ${amenityText}`, LEFT_MARGIN, y);
+        y += 6;
       });
-
-      // special note
-      if (bookingData.instructions.specialNote) {
-        if (y + 16 > PAGE_HEIGHT - BOTTOM_MARGIN) { doc.addPage(); currentPage++; y = TOP_MARGIN; }
-        doc.setFont('helvetica', 'italic');
-        doc.setFontSize(9);
-        doc.text(bookingData.instructions.specialNote, LEFT_MARGIN, y);
-        doc.setFont('helvetica', 'normal');
-        y += 12;
-      }
-
-      // amenities
-      if (bookingData.instructions.amenities) {
-        if (y + 20 > PAGE_HEIGHT - BOTTOM_MARGIN) { doc.addPage(); currentPage++; y = TOP_MARGIN; }
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.text('Amenities', LEFT_MARGIN, y);
-        y += 8;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        const amenLines = doc.splitTextToSize(bookingData.instructions.amenities, CONTENT_WIDTH);
-        doc.text(amenLines, LEFT_MARGIN, y);
-        y += amenLines.length * 4 + 8;
-      }
+      
+      y += 10;
     };
 
     // Footer renderer (draw on every page)
@@ -514,123 +788,42 @@ const handleDownloadPdf = async () => {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(WHITE);
-      doc.text("Lets Go Makkah.", PAGE_WIDTH / 2, footerY + 2, { align: 'center' });
+      doc.text("Hotel Booking Voucher", PAGE_WIDTH / 2, footerY + 2, { align: 'center' });
 
-      // also print page number on right
+      // Page number on right
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.text(`Page ${pageNum} of ${total}`, PAGE_WIDTH - RIGHT_MARGIN, footerY + 2, { align: 'right' });
+      
+      // Confirmation number on left
+      doc.text(confirmationNumber, LEFT_MARGIN, footerY + 2);
     };
 
     // --- Generate PDF content in proper order ---
     drawHeroHeader();
     drawContactBar();
     drawBookingDetails();
-    drawRoomDetails();
-    drawInstructions();
+    drawGuestInfo();
+    drawPricingInfo();
+    drawHotelPolicies();
+    drawPaymentMethods();
+    drawAmenities();
 
-    // Add footer to all pages (must compute after generation)
+    // Add footer to all pages
     const totalPages = doc.internal.getNumberOfPages();
     for (let p = 1; p <= totalPages; p++) {
       drawFooterOnPage(p, totalPages);
     }
 
     // Save PDF
-    const fileName = `BookingVoucher_${bookingData.confirmationNumber}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    const fileName = `HotelVoucher_${confirmationNumber}_${new Date().toISOString().slice(0, 10)}.pdf`;
     doc.save(fileName);
 
   } catch (err) {
     console.error('PDF generation error', err);
-    alert('Error generating PDF. See console.');
+    alert('Error generating PDF. Please check the console for details.');
   } finally {
     isLoading.value = false;
   }
 };
-
-// --- Sample data (unchanged) ---
-const getSingleRoomBookingData = () => ({
-  hotelName: 'DIYAR AL NAKHEEL',
-  hotelAddress: 'As Salam Rd, Al Naqa, Madinah 42311, Saudi Arabia',
-  hotelPhone: '+966 148192450',
-  confirmationNumber: 'LGM-84B9C2',
-  checkinDate: '16/04/2025',
-  checkoutDate: '19/04/2025',
-  checkinTime: '4:00pm',
-  checkoutTime: '2:00pm',
-  stayDuration: '3 Night(s)',
-  roomType: 'QUINTUPLE ROOM - 1 ROOM',
-  roomTypeSimple: 'Quintuple Room',
-  boardBasis: 'Breakfast, Lunch, Dinner Included',
-  boardBasisShort: 'Breakfast, Lunch, Dinner Included',
-  roomQuantity: '1 ROOM(S)',
-  travelers: [
-    { travelerNumber: 1, firstName: 'Abdullah', lastName: 'Syed', type: 'Adult' },
-    { travelerNumber: 2, firstName: 'Rahamath', lastName: 'Syed', type: 'Adult' },
-    { travelerNumber: 3, firstName: 'Rabiya Faheem', lastName: 'Syed', type: 'Adult' },
-    { travelerNumber: 4, firstName: 'Siraj Sohail', lastName: 'Syed', type: 'Adult' },
-    { travelerNumber: 5, firstName: 'Fatima', lastName: 'Shaikh', type: 'Adult' }
-  ],
-  instructions: {
-    checkinTime: '4:00 PM - 9:00 PM',
-    checkoutTime: '2:00 PM',
-    points: [
-      'Extra-person charges may apply and vary depending on property policy',
-      'Government-issued photo identification and a credit card, debit card, or cash deposit may be required at check-in for incidental charges',
-      'Special requests are subject to availability upon check-in and may incur additional charges; special requests cannot be guaranteed',
-      'The name on the credit card used at check-in to pay for incidentals must be the primary name on the guestroom reservation',
-      'This property accepts credit cards, mobile payments, and cash',
-      'Mobile payment options include: Apple Pay, Huawei Pay, and Samsung Pay',
-      'This property reserves the right to pre-authorize the guest\'s credit card prior to arrival.',
-      'Cashless transactions are available',
-      'Please note that cultural norms and guest policies may differ by country and by property; the policies listed are provided by the property'
-    ],
-    specialNote: 'This property doesn\'t offer after-hours check-in. Front desk staff will greet guests on arrival.',
-    amenities: 'Features at this hotel include complimentary wireless internet access and concierge services'
-  }
-});
-
-const getMultiRoomBookingData = () => ({
-  hotelName: 'GRAND MADINAH PALACE',
-  hotelAddress: 'King Faisal Rd, Al Haram, Madinah 42311, Saudi Arabia',
-  hotelPhone: '+966 148567890',
-  confirmationNumber: 'LGM-MR789X',
-  checkinDate: '20/05/2025',
-  checkoutDate: '25/05/2025',
-  checkinTime: '3:00pm',
-  checkoutTime: '12:00pm',
-  stayDuration: '5 Night(s)',
-  boardBasis: 'Full Board (Breakfast, Lunch, Dinner)',
-  rooms: [
-    {
-      type: 'Deluxe Double Room',
-      travelers: [
-        { firstName: 'Ahmed', lastName: 'Ali', type: 'Adult' },
-        { firstName: 'Fatima', lastName: 'Ali', type: 'Adult' }
-      ]
-    },
-    {
-      type: 'Family Suite',
-      travelers: [
-        { firstName: 'Mohammad', lastName: 'Hassan', type: 'Adult' },
-        { firstName: 'Aisha', lastName: 'Hassan', type: 'Adult' },
-        { firstName: 'Omar', lastName: 'Hassan', type: 'Child' },
-        { firstName: 'Maryam', lastName: 'Hassan', type: 'Child' }
-      ]
-    }
-  ],
-  instructions: {
-    checkinTime: '3:00 PM - 11:00 PM',
-    checkoutTime: '12:00 PM',
-    points: [
-      'All rooms are confirmed and guaranteed for the specified dates',
-      'Children under 6 years stay free when sharing existing bedding',
-      'Extra bed charges apply for additional occupants beyond standard room capacity',
-      'Government-issued photo identification required for all adult guests',
-      'Credit card authorization required at check-in for incidental charges',
-      'Special requests are subject to availability and may incur additional charges'
-    ],
-    specialNote: 'For group bookings, please ensure all travelers arrive together.',
-    amenities: 'Features include complimentary Wi-Fi, 24/7 concierge, prayer facilities, and Qibla direction in all rooms'
-  }
-});
 </script>
