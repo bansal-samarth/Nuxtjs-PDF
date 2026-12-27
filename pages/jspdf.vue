@@ -46,7 +46,7 @@
               </div>
               <div>
                 <span class="font-medium text-teal-700">Guests:</span> 
-                <span class="text-slate-700">{{ getTotalGuests() }} guest(s)</span>
+                <span class="text-slate-700">{{ getTotalGuests().total }} guest(s) ({{ getTotalGuests().adults }} adults, {{ getTotalGuests().children }} children)</span>
               </div>
               <div>
                 <span class="font-medium text-teal-700">Total Amount:</span> 
@@ -341,21 +341,41 @@ const bookingData = ref({
   },
   "search_details": {
     "guests": [
-      [
-        {
-          "age": null,
-          "is_child": false,
-          "last_name": "Bansal",
-          "first_name": "Samarth"
-        },
-        {
-          "age": null,
-          "is_child": false,
-          "last_name": "Bansal",
-          "first_name": "Samarth"
-        }
-      ]
-    ],
+  [
+    {
+      "age": null,
+      "is_child": false,
+      "last_name": "Bansal",
+      "first_name": "Samarth"
+    },
+    {
+      "age": null,
+      "is_child": false,
+      "last_name": "Bansal",
+      "first_name": "Samarth"
+    }
+  ],
+  [
+    {
+      "age": null,
+      "is_child": false,
+      "last_name": "Bansal",
+      "first_name": "Samarth"
+    },
+    {
+      "age": null,
+      "is_child": false,
+      "last_name": "Bansal",
+      "first_name": "Samarth"
+    },
+    {
+      "age": 7,
+      "is_child": true,
+      "last_name": "Bansal",
+      "first_name": "Samarth"
+    }
+  ]
+],
     "checkin": "2025-12-21",
     "checkout": "2025-12-22"
   }
@@ -381,8 +401,14 @@ const formatCurrency = (amount, currencyCode) => {
 };
 
 const getTotalGuests = () => {
-  return bookingData.value.search_details.guests.flat().length;
+  const rooms = bookingData.value.search_details.guests || [];
+  const flat = rooms.flat();
+  const total = flat.length;
+  const adults = flat.filter(g => !g.is_child).length;
+  const children = flat.filter(g => g.is_child).length;
+  return { total, adults, children };
 };
+
 
 const calculateStayDuration = () => {
   const checkin = new Date(bookingData.value.search_details.checkin);
@@ -424,6 +450,11 @@ const handleDownloadPdf = async () => {
   try {
     // load hotel image
     const hotelImageDataUrl = await fetchImageAsDataUrl(bookingData.value.hotel_details.imageUrl);
+
+    // NEW: fetch first room image (if any)
+    const roomImgUrl = bookingData.value.room_details.images && bookingData.value.room_details.images[0];
+    const roomImageDataUrl = roomImgUrl ? await fetchImageAsDataUrl(roomImgUrl) : null;
+
     
     const { jsPDF } = await import('jspdf');
     await new Promise(resolve => setTimeout(resolve, 50)); // small UX pause
@@ -515,15 +546,33 @@ const handleDownloadPdf = async () => {
     // Draw contact bar
     const drawContactBar = () => {
       doc.setFillColor(TEAL_DARK);
-      doc.rect(LEFT_MARGIN - 5, y - 6, PAGE_WIDTH - (LEFT_MARGIN - 5) - RIGHT_MARGIN + 5, 10, 'F');
+      doc.rect(LEFT_MARGIN - 5, y - 6, PAGE_WIDTH - (LEFT_MARGIN - 5) - RIGHT_MARGIN + 5, 12, 'F');
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
       doc.setTextColor(WHITE);
-      doc.text(bookingData.value.hotel_details.address, LEFT_MARGIN + 2, y);
-      doc.text(`Confirmation: ${confirmationNumber}`, PAGE_WIDTH - RIGHT_MARGIN - 2, y, { align: 'right' });
 
-      y += 14;
+      // Address (wrap if long)
+      const addressLines = doc.splitTextToSize(bookingData.value.hotel_details.address || '', PAGE_WIDTH / 2 - LEFT_MARGIN - 10);
+      doc.text(addressLines, LEFT_MARGIN + 2, y);
+
+      // Phone & Email below address
+      let contactY = y + addressLines.length * 4;
+      const phone = bookingData.value.hotel_details.phone || '';
+      const email = bookingData.value.hotel_details.email || '';
+      if (phone) {
+        doc.text(`Phone: ${phone}`, LEFT_MARGIN + 2, contactY);
+        contactY += 6;
+      }
+      if (email) {
+        doc.text(`Email: ${email}`, LEFT_MARGIN + 2, contactY);
+        contactY += 6;
+      }
+
+      // Confirmation number on the right
+      doc.text(`Confirmation: ${confirmationNumber}`, PAGE_WIDTH - RIGHT_MARGIN, y, { align: 'right' });
+
+      y = contactY + 6;
 
       // purple line
       doc.setDrawColor(PURPLE_LINE);
@@ -532,98 +581,158 @@ const handleDownloadPdf = async () => {
       y += 6;
     };
 
+
     // Draw section heading
-    const drawSectionHeading = (title) => {
-      checkPageBreak(20);
+    // Replace your drawSectionHeading with this version
+    const drawSectionHeading = (title, reserveHeight = 0) => {
+      // assume heading takes ~12-16mm vertical; add small buffer
+      const headingHeight = 14;
+      // check there's enough room for heading + the reserved content
+      checkPageBreak(headingHeight + reserveHeight);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(16);
       doc.setTextColor(DARK_TEXT);
       doc.text(title, LEFT_MARGIN, y);
-      y += 12;
+      y += headingHeight;
     };
+
 
     // Draw booking details
     const drawBookingDetails = () => {
-      drawSectionHeading('Booking Details');
+  // Estimate the height that the heading + this block will need:
+  // heading (14) + image height (30) + a bit of padding -> reserve ~50
+  drawSectionHeading('Booking Details', 50);
 
-      const leftColX = LEFT_MARGIN;
-      const rightColX = LEFT_MARGIN + 90;
+  const leftColX = LEFT_MARGIN;
+  const rightColX = LEFT_MARGIN + 90;
 
-      checkPageBreak(60);
-      
-      // Check-in
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(MEDIUM_TEXT);
-      doc.text('Check-in', leftColX, y);
-      doc.text('Check-out', rightColX, y);
-      y += 8;
+  // check page break for the booking block itself (image + first lines)
+  checkPageBreak(60);
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(DARK_TEXT);
-      doc.text(formatDate(bookingData.value.search_details.checkin), leftColX, y);
-      doc.text(formatDate(bookingData.value.search_details.checkout), rightColX, y);
-      y += 8;
+  // Room image (if available)
+  const imgW = 45;
+  const imgH = 45;
+  const imgX = LEFT_MARGIN;
+  const imgY = y;
+  if (roomImageDataUrl) {
+    try {
+      doc.addImage(roomImageDataUrl, imgX, imgY, imgW, imgH);
+    } catch (err) {
+      // fallback rectangle (in case of addImage error)
+      doc.setFillColor(WHITE);
+      doc.rect(imgX, imgY, imgW, imgH, 'F');
+      doc.setDrawColor(BORDER_COLOR);
+      doc.setLineWidth(0.5);
+      doc.rect(imgX, imgY, imgW, imgH);
+    }
+  } else {
+    // placeholder box
+    doc.setFillColor('#FFFFFF');
+    doc.rect(imgX, imgY, imgW, imgH, 'F');
+    doc.setDrawColor(BORDER_COLOR);
+    doc.setLineWidth(0.5);
+    doc.rect(imgX, imgY, imgW, imgH);
+  }
 
-      // Times
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(MEDIUM_TEXT);
-      doc.text(formatTime(bookingData.value.hotel_details.checkinTime), leftColX, y);
-      doc.text(formatTime(bookingData.value.hotel_details.checkoutTime), rightColX, y);
-      y += 12;
+  // Text block sits to the right of the image; align top with imageY
+  const textX = imgX + imgW + 8;
+  let blockY = imgY + 6; // a little padding top inside the image row
 
-      // Stay duration
-      doc.setTextColor(MEDIUM_TEXT);
-      doc.text('Stay Duration', leftColX, y);
-      doc.text('Room Type', rightColX, y);
-      y += 8;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(MEDIUM_TEXT);
 
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(DARK_TEXT);
-      doc.text(calculateStayDuration(), leftColX, y);
-      doc.text(bookingData.value.room_details.name, rightColX, y);
-      y += 12;
+  // Hotel / Room summary
+  doc.text('Hotel:', textX, blockY);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(DARK_TEXT);
+  doc.text(bookingData.value.hotel_details.name || '-', textX + 28, blockY);
+  blockY += 8;
 
-      // Meal plan
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(MEDIUM_TEXT);
-      doc.text('Meal Plan', leftColX, y);
-      y += 8;
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(DARK_TEXT);
-      doc.text(bookingData.value.room_details.meal.text, leftColX, y);
-      y += 15;
-    };
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(MEDIUM_TEXT);
+  doc.text('Room:', textX, blockY);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(DARK_TEXT);
+  doc.text(bookingData.value.room_details.name || '-', textX + 28, blockY);
+  blockY += 8;
+
+  // Check-in / Check-out
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(MEDIUM_TEXT);
+  doc.text(`Check-in: ${formatDate(bookingData.value.search_details.checkin)}`, textX, blockY);
+  doc.text(`Check-out: ${formatDate(bookingData.value.search_details.checkout)}`, textX + 80, blockY);
+  blockY += 8;
+
+  // Stay duration
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(DARK_TEXT);
+  doc.text(`Duration: ${calculateStayDuration()}`, textX, blockY);
+  blockY += 10;
+
+  // Move y under the image block (whichever is lower)
+  y = Math.max(y + imgH, blockY) + 8;
+};
+
 
     // Draw guest information
     const drawGuestInfo = () => {
       drawSectionHeading('Guest Information');
 
-      const guests = bookingData.value.search_details.guests.flat();
-      
-      checkPageBreak(30 + (guests.length * 8));
-      
-      guests.forEach((guest, index) => {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(MEDIUM_TEXT);
-        doc.text(`Guest ${index + 1}:`, LEFT_MARGIN, y);
-        
+      const rooms = bookingData.value.search_details.guests || [];
+
+      // estimate height: header +  room blocks
+      checkPageBreak(20);
+
+      rooms.forEach((roomGuests, roomIndex) => {
+        // Room header
+        const roomNumber = roomIndex + 1;
+        const adultsInRoom = (roomGuests || []).filter(g => !g.is_child).length;
+        const childrenInRoom = (roomGuests || []).filter(g => g.is_child).length;
+
+        checkPageBreak(16);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(DARK_TEXT);
-        doc.text(`${guest.first_name} ${guest.last_name}`, LEFT_MARGIN + 25, y);
-        
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(MEDIUM_TEXT);
-        doc.text(guest.is_child ? 'Child' : 'Adult', LEFT_MARGIN + 100, y);
-        
+        doc.setFontSize(11);
+        doc.setTextColor(TEAL_PRIMARY);
+        doc.text(`Room ${roomNumber} — ${adultsInRoom} adult(s), ${childrenInRoom} child(ren)`, LEFT_MARGIN, y);
         y += 8;
+
+        // List guests in this room
+        (roomGuests || []).forEach((guest, gIndex) => {
+          checkPageBreak(10);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.setTextColor(MEDIUM_TEXT);
+
+          const labelX = LEFT_MARGIN;
+          const nameX = LEFT_MARGIN + 30;
+          const typeX = LEFT_MARGIN + 120;
+
+          doc.text(`G${roomNumber}.${gIndex + 1}:`, labelX, y);
+
+          // Build display name (fallbacks)
+          const first = guest.first_name || '';
+          const last = guest.last_name || '';
+          const displayName = `${first} ${last}`.trim() || '—';
+
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(DARK_TEXT);
+          doc.text(displayName, nameX, y);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(MEDIUM_TEXT);
+          const typeText = guest.is_child ? `Child${guest.age ? ` (age ${guest.age})` : ''}` : 'Adult';
+          doc.text(typeText, typeX, y);
+
+          y += 8;
+        });
+
+        y += 6;
       });
-      
-      y += 10;
+
+      y += 6;
     };
+
 
     // Draw pricing information
     const drawPricingInfo = () => {

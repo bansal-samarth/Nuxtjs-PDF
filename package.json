@@ -25,6 +25,6 @@
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^7.0.0-beta.0",
-    "wrangler": "^4.16.1"
+    "wrangler": "^4.54.0"
   }
 }
